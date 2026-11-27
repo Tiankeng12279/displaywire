@@ -1,0 +1,24 @@
+# Gradle / 运行产物
+build/
+.gradle/
+run/
+logs/
+out/
+*.hprof
+
+# 本地 Maven 仓库缓存（577MB，可重新下载）
+_deps/
+_work/
+
+# 参考用的第三方源码 / 报错记录（非本项目代码，不入库）
+ref/
+_sable_ref/
+_sim_ref/
+参考源代码/
+reports/
+displaywire/libs/m2/
+
+# 编译期第三方依赖：不入库，用 displaywire/scripts/fetch_libs.py 拉取
+# （发布 jar 不含这些 jar —— build.gradle 里是 compileOnly）
+displaywire/libs/*.jar
+displaywire/libs/jarjar/*.jar

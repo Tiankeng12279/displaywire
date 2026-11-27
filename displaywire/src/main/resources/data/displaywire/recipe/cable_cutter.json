@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "create:iron_sheet" },
+    { "item": "create:copper_sheet" }
+  ],
+  "result": {
+    "id": "displaywire:cable_cutter",
+    "count": 1
+  }
+}

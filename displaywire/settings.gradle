@@ -1,0 +1,10 @@
+pluginManagement {
+    repositories {
+        // 本地离线仓库（由 Gradle 缓存导入，见 docs/build-offline.md）
+        maven { url = uri("${rootDir}/libs/m2") }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'displaywire'

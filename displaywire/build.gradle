@@ -1,0 +1,153 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.141'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    // maven.neoforged.net 在本机不可达，使用 ForgeCDN 镜像（同一套 releases 内容）
+    maven { url = 'https://neoforged.forgecdn.net/releases' }
+    mavenCentral()
+    // 兜底：工程内本地 maven 目录（离线时可用，见 scripts/mirror_m2.py）
+    // 本地离线仓库镜像放在工程外（../_deps/m2），避免和源码混在一起
+    maven { url = uri("${rootDir}/../_deps/m2") }
+}
+
+// MDG 可能在内部再次加入官方 maven.neoforged.net 仓库，这里统一替换成镜像
+gradle.projectsEvaluated {
+    allprojects { p ->
+        p.repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).configureEach { repo ->
+            def u = repo.url == null ? '' : repo.url.toString()
+            if (u.contains('maven.neoforged.net')) {
+                repo.url = p.uri(u.replace('https://maven.neoforged.net', 'https://neoforged.forgecdn.net'))
+            }
+        }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client {
+            client()
+            // 开发期截屏验证用；要自动打开配置面板时把下面这行取消注释
+            // systemProperty 'displaywire.demoPanel', 'true'
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'displaywire.selftest', 'true'
+        }
+        data {
+            data()
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                '--output', file('src/generated/resources/').getAbsolutePath(),
+                '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        // 运行目录（存档/日志）放到工程外，保持 displaywire/ 只有代码与资源
+        configureEach {
+            gameDirectory = project.file('../_work/run')
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+// ---------------------------------------------------------------------------
+// 兼容依赖：全部来自本地文件（工程内 libs/），不联网解析。
+// create 本体 jar 的 META-INF/jarjar 内已含 flywheel / ponder / Registrate，
+// 其中 ponder 内含 net.createmod.catnip。
+// ---------------------------------------------------------------------------
+def createJar = file('libs/create-1.21.1-6.0.10.jar')
+def sableJar = file('libs/sable-neoforge-1.21.1-2.0.5.jar')
+def jarJarJars = file('libs/jarjar').listFiles()?.findAll { it.name.endsWith('.jar') } ?: []
+
+def compatLibs = []
+if (createJar.exists()) {
+    compatLibs << createJar
+    compatLibs.addAll(jarJarJars)
+}
+// sable 的 companion 包（Pose3d 等数学类型）在 jarjar 里，编译需要单独加
+def sableCompanionJar = file('libs/sable-companion-common-1.21.1-1.6.0.jar')
+
+if (sableJar.exists()) {
+    compatLibs << sableJar
+    if (sableCompanionJar.exists()) {
+        compatLibs << sableCompanionJar
+    }
+}
+
+// Create 是本模组的必需前置：缺少它直接让构建失败，而不是静默跳过兼容代码
+if (!createJar.exists()) {
+    throw new GradleException(
+        "缺少必需依赖 ${createJar}：Create 是 Create: Display by Wire 的前置模组，请把 create-*.jar 放到 displaywire/libs/")
+}
+
+dependencies {
+    if (!compatLibs.isEmpty()) {
+        compileOnly files(compatLibs)
+        localRuntime files(compatLibs)
+    }
+}
+
+// sable 为可选依赖：jar 不在时对应兼容代码不参与编译，主体仍可构建。
+sourceSets.main.java.srcDir 'src/main/java'
+if (sableJar.exists()) {
+    sourceSets.main.java.srcDir 'src/sable/java'
+}
+
+// 开发环境跑客户端时把本地 mod jar 一并放进 mods/（localRuntime 已覆盖 classpath，
+// 这里只保证 create/sable 的 jarjar 依赖能在 dev 环境被 FML 识别）。
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// ---------------------------------------------------------------------------
+// 元数据模板：src/main/templates/META-INF/neoforge.mods.toml 展开为 ${...}
+// ---------------------------------------------------------------------------
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    def replaceProperties = [
+        minecraft_version      : minecraft_version,
+        minecraft_version_range: minecraft_version_range,
+        neo_version            : neo_version,
+        loader_version_range   : loader_version_range,
+        mod_id                 : mod_id,
+        mod_name               : mod_name,
+        mod_author             : mod_author,
+        mod_license            : mod_license,
+        mod_version            : mod_version,
+        mod_description        : mod_description,
+        create_mod_version     : create_mod_version,
+        sable_mod_version      : sable_mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C",
+    "I"
+  ],
+  "key": {
+    "C": { "item": "create:copper_sheet" },
+    "I": { "item": "create:iron_sheet" }
+  },
+  "result": {
+    "id": "displaywire:data_cable",
+    "count": 4
+  }
+}

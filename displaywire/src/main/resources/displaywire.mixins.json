@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "net.yg.displaywire.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MixinSableAssemblyHelper"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

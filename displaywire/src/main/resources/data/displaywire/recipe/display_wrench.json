@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    { "item": "create:brass_ingot" },
+    { "item": "create:iron_sheet" }
+  ],
+  "result": {
+    "id": "displaywire:display_wrench",
+    "count": 1
+  }
+}
