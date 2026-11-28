@@ -12,7 +12,10 @@ import net.yg.displaywire.DisplayWireMod;
 /**
  * 客户端「用线缆右键了一个方块」。
  *
- * <p>选源/放连接器/建连全部由服务端决定，客户端只上报鼠标指向与当前通道。
+ * <p>选源/放连接器/建连全部由服务端决定，客户端只上报鼠标指向与是否取消。
+ *
+ * <p>{@code channel} 是「通道」时代留下的兼容字段：客户端恒发空串，服务端建连时用
+ * {@code pickDefaultSource(...)} 自行决定，提示文案也不再引用它（见 #17）。
  */
 public record CableAutoLinkPacket(BlockPos pos, Direction face, String channel, boolean cancel)
     implements CustomPacketPayload {

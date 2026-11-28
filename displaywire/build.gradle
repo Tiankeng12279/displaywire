@@ -15,6 +15,9 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 repositories {
     // maven.neoforged.net 在本机不可达，使用 ForgeCDN 镜像（同一套 releases 内容）
     maven { url = 'https://neoforged.forgecdn.net/releases' }
+    // mavenCentral 在本机约 70KB/s（NFRT 的 guava/icu4j/fastutil 这类大件会卡十几分钟），
+    // 前面垫一个阿里云公共镜像先满足解析，mavenCentral 留作兜底。
+    maven { url = 'https://maven.aliyun.com/repository/public' }
     mavenCentral()
     // 兜底：工程内本地 maven 目录（离线时可用，见 scripts/mirror_m2.py）
     // 本地离线仓库镜像放在工程外（../_deps/m2），避免和源码混在一起

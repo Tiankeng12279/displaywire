@@ -1,0 +1,8 @@
+# 来源: _work/run/logs/latest.log（2026-11-28 23:40–23:42，dev 客户端「新的世界」，单人模式 / 开作弊，命令由 YG 在聊天框敲）
+# 场景: /sable assemble area 1000 99 1000 1002 100 1000（含告示牌垫底石头）→ 装配触发 SubLevelAssemblyHelper
+# 步骤口径: verification.md 5.3（装配后连接不丢）
+[2811月2026 23:40:17.658] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Assembled a region 3 blocks to a new sub-level]
+[2811月2026 23:40:17.665] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Assembled a region 3 blocks to a new sub-level
+[2811月2026 23:40:17.739] [Server thread/INFO] [net.yg.displaywire.DisplayWireMod/]: [displaywire] remap done on minecraft:overworld: 4 moves, links 3 -> 3
+[2811月2026 23:41:43.704] [Server thread/INFO] [net.yg.displaywire.DisplayWireMod/]: [displaywire] remap done on minecraft:overworld: 3 moves, links 4 -> 4
+# 判定: 两次 remap 均 A == B（3->3、4->4）；整份日志内 attach 异常计数 0

@@ -238,6 +238,9 @@ public class CableConfigScreen extends Screen {
         if (dropdownOpen) {
             renderDropdown(g);
         }
+        if (menuOpen) {
+            renderContextMenu(g);
+        }
     }
 
     private void renderListPage(final GuiGraphics g) {
@@ -351,6 +354,23 @@ public class CableConfigScreen extends Screen {
         g.fill(dropdownX - 1, y, dropdownX + dropdownW + 1, y + 1, 0xFFE8E8F0);
     }
 
+    /**
+     * 列表页右键条目的菜单（Edit / Delete）。
+     *
+     * <p>曾经只把 {@code menuOpen} 置真却从不绘制，右键看着毫无反应，紧接着的左键还会落在
+     * 不可见的菜单坐标上直接删条目（#16）。绘制与命中都只认 {@code menuX/menuY/menuRow} 这一份状态。
+     */
+    private void renderContextMenu(final GuiGraphics g) {
+        final int height = 2 * MENU_ROW_H;
+        g.fill(menuX - 1, menuY - 1, menuX + MENU_W + 1, menuY + height + 1, 0xFFE8E8F0);
+        g.fill(menuX, menuY, menuX + MENU_W, menuY + height, 0xFF120F14);
+        g.fill(menuX, menuY + MENU_ROW_H, menuX + MENU_W, menuY + MENU_ROW_H + 1, 0xFF3A3540);
+        g.drawString(this.font, Component.translatable("displaywire.config.menu_edit").getString(),
+            menuX + 6, menuY + 3, 0xFFFFFFFF, false);
+        g.drawString(this.font, Component.translatable("displaywire.config.menu_delete").getString(),
+            menuX + 6, menuY + MENU_ROW_H + 3, 0xFFFF9A9A, false);
+    }
+
     private void drawSquareButton(final GuiGraphics g, final int x, final int y, final int size,
                                   final int color, final String glyph, final int glyphColor) {
         g.fill(x, y, x + size, y + size, FRAME_DARK);
@@ -447,8 +467,8 @@ public class CableConfigScreen extends Screen {
                     selected = index;
                     menuRow = index;
                     menuOpen = true;
-                    menuX = (int) Math.min(mouseX, right - MENU_W - 6);
-                    menuY = (int) Math.min(mouseY, bottom - 2 * MENU_ROW_H - 30);
+                    menuX = (int) Math.max(left + 2, Math.min(mouseX, right - MENU_W - 6));
+                    menuY = (int) Math.max(contentTop + 2, Math.min(mouseY, bottom - 2 * MENU_ROW_H - 30));
                     return true;
                 }
             }

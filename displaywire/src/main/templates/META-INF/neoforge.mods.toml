@@ -10,6 +10,9 @@ authors = "${mod_author}"
 description = '''
 ${mod_description}
 '''
+# 模组列表右侧信息面板的横版 logo（路径从 JAR 根起算，不带前导斜杠）；关掉 GL_LINEAR 模糊更锐
+logoFile = "logo.png"
+logoBlur = false
 
 # sable 装配移动后的线缆端点重映射（未装 sable 时该配置会被自动跳过）
 [[mixins]]

@@ -180,7 +180,8 @@ public final class CablePackets {
                 level.playSound(null, sink, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.8F, 1.2F);
                 CableSyncPacket.broadcastAround(level, pending);
                 player.displayClientMessage(
-                    Component.translatable("displaywire.cable.linked", packet.channel())
+                    Component.translatable("displaywire.cable.linked",
+                            level.getBlockState(sink).getBlock().getName())
                         .withStyle(ChatFormatting.GREEN), true);
             } else {
                 player.displayClientMessage(
@@ -548,7 +549,8 @@ public final class CablePackets {
                 level.playSound(null, packet.sink(), SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.8F, 1.2F);
                 CableSyncPacket.broadcastAround(level, packet.source());
                 player.displayClientMessage(
-                    Component.translatable("displaywire.cable.linked", packet.channel())
+                    Component.translatable("displaywire.cable.linked",
+                            level.getBlockState(packet.sink()).getBlock().getName())
                         .withStyle(ChatFormatting.GREEN), true);
             } else {
                 player.displayClientMessage(

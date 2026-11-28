@@ -1,0 +1,8 @@
+# 来源: _work/run/logs/latest.log（2026-11-28 23:44，dev 客户端「新的世界」）
+# 场景: /sable assemble area 1020 120 1000 1022 120 1000（箱子 / stone / 翻牌显示器）→ 随后 YG 站上子层手敲中间那块 stone
+# 步骤口径: verification.md 5.4（真 split() 路径，不是 /sable assemble shatter；YG 2026-11-28 确认 23:44:48 那行由手敲 stone 触发）
+[2811月2026 23:44:35.301] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Assembled a region 3 blocks to a new sub-level]
+[2811月2026 23:44:35.310] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Assembled a region 3 blocks to a new sub-level
+[2811月2026 23:44:35.452] [Server thread/INFO] [net.yg.displaywire.DisplayWireMod/]: [displaywire] remap done on minecraft:overworld: 3 moves, links 5 -> 5
+[2811月2026 23:44:48.852] [Server thread/INFO] [net.yg.displaywire.DisplayWireMod/]: [displaywire] remap done on minecraft:overworld: 1 moves, links 5 -> 5
+# 判定: 装配与热图 split 后各出一次 remap，均 A == B（5->5）；整份日志内无 attach 异常、无 MixinPreProcessorException

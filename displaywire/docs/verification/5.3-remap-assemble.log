@@ -1,0 +1,8 @@
+# 来源: _work/logs/issue6-sable-scene.log（2026-11-28 21:19–21:22，本机开发服务端，RCON 下发）
+# 场景: /sable assemble area 1000 100 1000 1002 100 1000 → 装配触发 SubLevelAssemblyHelper
+# 步骤口径: displaywire/docs/sable-sublevel-scene.md §4 Step 3（= verification.md 5.3 的日志侧）
+[2811月2026 21:21:15.138] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Rcon: Assembled a region 3 blocks to a new sub-level]
+[2811月2026 21:21:15.275] [Server thread/INFO] [net.yg.displaywire.DisplayWireMod/]: [displaywire] remap done on minecraft:overworld: 3 moves, links 2 -> 2
+[2811月2026 21:21:54.271] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Rcon: Assembled a region 3 blocks to a new sub-level]
+[2811月2026 21:21:54.273] [Server thread/INFO] [net.yg.displaywire.DisplayWireMod/]: [displaywire] remap done on minecraft:overworld: 3 moves, links 3 -> 3
+# 判定: 两次 links A -> B 均 A == B（2->2、3->3）；整份日志（168 行）内无 attach 异常、无 MixinPreProcessorException

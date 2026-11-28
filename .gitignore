@@ -18,6 +18,10 @@ _sim_ref/
 reports/
 displaywire/libs/m2/
 
+# Python 缓存
+__pycache__/
+*.pyc
+
 # 编译期第三方依赖：不入库，用 displaywire/scripts/fetch_libs.py 拉取
 # （发布 jar 不含这些 jar —— build.gradle 里是 compileOnly）
 displaywire/libs/*.jar

@@ -36,6 +36,19 @@
 - 翻牌显示器仍需满足 Create 自身的转速要求。
 - 存档里一条显示方块只保留一条连接（一条连接可承载多项数据）。
 
-### 未验证（发布前需补）
+### 验收（2026-11-28/29，已执行）
 
-- `docs/verification.md` 第 5 节（sable 子层内功能）与第 6 节（与 drivebywire 并装）尚未执行，证据待回填。
+`displaywire/docs/verification.md` 全 22 步已跑完并逐条留证：**通过 15、通过（人眼旁证）4、通过（日志 + 人眼旁证）3**，无失败项。证据台账在 `displaywire/docs/verification/`（日志摘录入库，整份日志与截图留在现场不入库），可复算入口 `py displaywire/scripts/verify_evidence.py`。
+
+覆盖到的关键场景：
+
+- 服务端 / 客户端启动、配方解析、sable 反射桥、子层桥可达（第 1–3 节）；
+- 翻牌显示器两行、辉光管白/染色/发光三态与昼夜、告示牌第 1+3 行与「手改后 5 秒写回」、面板三条「不模糊」检查点、断线（第 4 节）；
+- sable 子层内建连、随体飞行、装配移动后 `remap ... links A == B`（4 / 3 / 5 条连接实测）、真 `split()` 断裂后连接与配置不丢且 attach 异常 0 条（第 5 节）；
+- 与 `drivebywire` 并装：两模组同场启动无注册冲突、两套线缆各自建连、同一排辉光管上两套驱动互不覆盖（第 6 节）。
+
+### 本次收口修掉的问题
+
+- **面板右键菜单不渲染**：右键无反应、随后左键盲删条目 —— 已修（`CableConfigScreen`）。
+- **建连提示 `Linked:` 后面为空**：`%s` 未填充目标名 —— 已修（`CableAutoLinkPacket` / `CablePackets`）。
+- **游戏内横版 logo**：`[[mods]] logoFile = "logo.png"` + `logoBlur = false`；图标按 YG 提供的 `logo-source.png` 重做（像素蓝盘 + 等轴 HDMI 插头）。
