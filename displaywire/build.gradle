@@ -154,3 +154,13 @@ def generateModMetadata = tasks.register('generateModMetadata', ProcessResources
 
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
+
+// ---------------------------------------------------------------------------
+// 可复现构建：zip 条目时间戳固定、条目顺序固定。
+// 不加这两行时，同样源码每次 clean build 会得到不同 SHA-256（条目头写的是构建时刻），
+// 发布件的哈希就没法和"重建一次"对上。加完之后同源码两次构建字节一致，可直接 sha256 核对。
+// ---------------------------------------------------------------------------
+tasks.withType(Jar).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
