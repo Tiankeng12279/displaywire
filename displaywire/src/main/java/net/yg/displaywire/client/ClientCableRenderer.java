@@ -25,11 +25,26 @@ import net.yg.displaywire.cable.CableLink;
 @EventBusSubscriber(modid = DisplayWireMod.MOD_ID, value = Dist.CLIENT)
 public final class ClientCableRenderer {
     private static final int WIRE_COLOR = 0x36E0D0;
+    /** 按内容类别上色：Create 本体 / 航空学 / 本模组兜底字段 / 其它。 */
+    private static final int COLOR_CREATE = 0xC8A24A;
+    private static final int COLOR_AERO = 0x4AC8C8;
+    private static final int COLOR_FALLBACK = 0xB0B0B0;
+    private static final int COLOR_OTHER = 0x8BE39A;
     /** 绿：选中的那一块方块（与 Create 显示链接器一致）。 */
     private static final int SELECTED_BLOCK_COLOR = 0x8BE39A;
     /** 黄：整个多方块结构的范围。 */
     private static final int STRUCTURE_COLOR = 0xFFC24A;
     private static final float LINE_WIDTH = 0.04F;
+
+    /** 本帧画出的线段（源端 → 目标端），供准星射线检测复用，保证位置一致。 */
+    public record Segment(CableLink link, Vec3 from, Vec3 to) {
+    }
+
+    private static final java.util.List<Segment> SEGMENTS = new java.util.ArrayList<>();
+
+    public static java.util.List<Segment> segments() {
+        return SEGMENTS;
+    }
 
     private ClientCableRenderer() {
     }
@@ -57,6 +72,7 @@ public final class ClientCableRenderer {
             return;
         }
         final boolean sable = net.neoforged.fml.ModList.get().isLoaded("sable");
+        SEGMENTS.clear();
         int index = 0;
         for (final CableLink link : CableClientCache.links()) {
             // 子层方块要投影到玩家看到的世界坐标，否则线会画在 plot 虚空里
@@ -70,10 +86,29 @@ public final class ClientCableRenderer {
                 (targetBox.minZ + targetBox.maxZ) / 2.0D
             );
             final Vec3 end = sable ? SableRenderCompat.worldPoint(targetCenter) : targetCenter;
-            Outliner.getInstance()
-                .showLine(Pair.of("displaywire_cable", index++), start, end)
-                .colored(WIRE_COLOR)
-                .lineWidth(LINE_WIDTH);
+
+            final int color = colorFor(link.channel());
+            final var entries = link.entries();
+            final int entryCount = Math.max(1, entries.size());
+
+            // 每个数据项画一条**独立的线**：起点在源端稍微散开，终点按该数据项占用的显示行错开，
+            // 这样「几条线」直接对应「几份数据」，也能看出每条去的是哪一行
+            for (int i = 0; i < entryCount; i++) {
+                final double spread = 0.14D * (i - (entryCount - 1) / 2.0D);
+                final int line = entries.isEmpty() ? i : entries.get(i).line();
+                final double lineOffset = 0.16D * (line - 1.0D);
+                final Vec3 from = start.add(0.0D, spread, 0.0D);
+                final Vec3 to = end.add(0.0D, lineOffset, 0.0D);
+                Outliner.getInstance()
+                    .showLine(Pair.of("displaywire_cable", index * 8 + i), from, to)
+                    .colored(color)
+                    .lineWidth(LINE_WIDTH);
+                SEGMENTS.add(new Segment(link, from, to));
+            }
+
+            // 源端图标已移除：改为「准星瞄准时显示来源与数量」（见 CableHudOverlay）
+
+            index++;
         }
 
         // 选中方块：绿框 = 选中的那一块；黄框 = 整个多方块结构（翻牌/辉光管拼接时）
@@ -110,6 +145,24 @@ public final class ClientCableRenderer {
     }
 
     /** 整个多方块结构的边界（黄框用）；不是显示方块时返回 null。 */
+    /** 按显示内容 id 的命名空间上色，让不同来源的数据链一眼可辨。 */
+    private static int colorFor(final String channel) {
+        if (channel == null) {
+            return COLOR_OTHER;
+        }
+        if (channel.startsWith("create:")) {
+            return COLOR_CREATE;
+        }
+        if (channel.startsWith("simulated:") || channel.startsWith("aeronautics:")) {
+            return COLOR_AERO;
+        }
+        if (channel.startsWith("displaywire:")) {
+            return COLOR_FALLBACK;
+        }
+        return COLOR_OTHER;
+    }
+
+
     private static AABB structureBounds(final Level level, final BlockPos pos) {
         try {
             final DisplayTarget target = DisplayTarget.get(level, pos);

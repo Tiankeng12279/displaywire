@@ -515,6 +515,11 @@ public final class CablePackets {
                 // channel 不属于这个方块说明整条是历史串台数据：前缀也一并清掉，只保留行号
                 fixed.add(entry.withChannel(fallback).withOption(0).withPrefix(""));
                 dirty = true;
+            } else if (entry.option() < 0
+                && net.yg.displaywire.compat.create.SourceOptions.specFor(entry.channel()) != null) {
+                // 有选项但从未设置过：归一到 0，让面板显示的项与实际写入的一致
+                fixed.add(entry.withOption(0));
+                dirty = true;
             } else {
                 fixed.add(entry);
             }

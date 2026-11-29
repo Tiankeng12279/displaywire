@@ -43,6 +43,8 @@
   "displaywire.field.name": "方塊名稱",
   "displaywire.field.redstone": "紅石訊號",
   "displaywire.field.speed": "轉速（RPM）",
+  "displaywire.hud.sources": "%s 條鏈 · 共 %s 項資料",
+  "displaywire.hud.targets": "%s 條鏈 · 共 %s 項資料",
   "item.displaywire.cable_cutter": "剪線鉗",
   "item.displaywire.data_cable": "資料線纜",
   "item.displaywire.display_wrench": "顯示配置器",

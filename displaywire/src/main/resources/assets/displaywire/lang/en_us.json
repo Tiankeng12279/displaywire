@@ -43,6 +43,8 @@
   "displaywire.field.name": "Block Name",
   "displaywire.field.redstone": "Redstone",
   "displaywire.field.speed": "Speed (RPM)",
+  "displaywire.hud.sources": "%s link(s) · %s item(s) in",
+  "displaywire.hud.targets": "%s link(s) · %s item(s) out",
   "item.displaywire.cable_cutter": "Cable Cutter",
   "item.displaywire.data_cable": "Data Cable",
   "item.displaywire.display_wrench": "Display Wrench",

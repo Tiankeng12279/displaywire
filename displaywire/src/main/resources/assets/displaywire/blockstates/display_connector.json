@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "displaywire:block/display_connector"
+    }
+  }
+}

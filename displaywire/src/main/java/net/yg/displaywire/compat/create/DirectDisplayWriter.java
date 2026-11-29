@@ -42,8 +42,9 @@ public final class DirectDisplayWriter {
             config.putString("Prefix", prefix);
         }
         final SourceOptions.Spec spec = SourceOptions.specFor(sourceId);
-        if (spec != null && option >= 0) {
-            config.putInt(spec.nbtKey(), option);
+        if (spec != null) {
+            // -1（从未设置）与 0（第一项）行为本就相同，统一写成 0，避免面板显示与实际写入不一致
+            config.putInt(spec.nbtKey(), Math.max(0, option));
         }
         phantom.setSourceConfig(config);
     }

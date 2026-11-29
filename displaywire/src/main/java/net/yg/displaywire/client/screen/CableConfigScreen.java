@@ -296,7 +296,7 @@ public class CableConfigScreen extends Screen {
         fieldPrefixY = fieldTypeY + 22;
         g.drawString(this.font, Component.translatable("displaywire.config.prefix"),
             left + 20, fieldPrefixY + 4, TEXT_DIM, false);
-        if (prefixBox != null) {
+        if (prefixBox != null && prefixBox.visible) {
             prefixBox.setX(left + 92);
             prefixBox.setY(fieldPrefixY - 1);
             prefixBox.setWidth(PANEL_W - 116);
@@ -520,6 +520,10 @@ public class CableConfigScreen extends Screen {
         if (mouseY >= fieldTypeY - 1 && mouseY <= fieldTypeY + 15
             && mouseX >= left + 92 && mouseX <= right - 24) {
             dropdownOpen = true;
+            // 下拉会盖住下一行的前缀输入框，展开期间隐藏它，避免两者叠在一起
+            if (prefixBox != null) {
+                prefixBox.setVisible(false);
+            }
             return true;
         }
         if (maxRows() > 1 && mouseY >= fieldLineY - 1 && mouseY <= fieldLineY + 15) {
@@ -559,6 +563,9 @@ public class CableConfigScreen extends Screen {
 
     private void closeDropdown() {
         dropdownOpen = false;
+        if (prefixBox != null) {
+            prefixBox.setVisible(page == Page.EDIT);
+        }
     }
 
     private static boolean inBox(final double mx, final double my, final int x, final int y, final int w, final int h) {
