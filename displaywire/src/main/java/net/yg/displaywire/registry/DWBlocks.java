@@ -1,7 +1,6 @@
 package net.yg.displaywire.registry;
 
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
@@ -32,11 +31,15 @@ public final class DWBlocks {
             .noLootTable())
     );
 
-    /** 与方块同名的占位物品，只为兜住老存档里可能存在的该 ID 物品。 */
-    public static final DeferredItem<BlockItem> DISPLAY_CONNECTOR_ITEM = DWItems.ITEMS.register(
-        "display_connector",
-        () -> new BlockItem(DISPLAY_CONNECTOR.get(), new Item.Properties())
-    );
+    /**
+     * 与方块同名的占位物品，只为兜住老存档里可能存在的该 ID 物品。
+     *
+     * <p>用 {@code registerSimpleBlockItem}（与参考工程 drivebywire 的写法一致），
+     * 不在这里手动 {@code new BlockItem(DISPLAY_CONNECTOR.get(), ...)}：注册期提前取
+     * DeferredBlock 实例是不必要的耦合，helper 内部会处理好。
+     */
+    public static final DeferredItem<BlockItem> DISPLAY_CONNECTOR_ITEM =
+        DWItems.ITEMS.registerSimpleBlockItem("display_connector", DISPLAY_CONNECTOR);
 
     private DWBlocks() {
     }
