@@ -67,3 +67,8 @@ Create 的 `StitchedSprite` 内部用非线程安全的静态 `HashMap` 做 spri
 **注意**：只补 `assets/...` 下的 blockstate / model / texture **不起作用**——存档解析走注册表，不走资源。资源只是让它渲染成图而不是紫黑方块。
 
 **验证方式**：用含该方块的旧存档进游戏，日志里不应再出现 unknown block；方块本身可挖掉后正常消失（`noLootTable`，不掉东西）。
+## 6. 蓝图 / 结构方块不携带线缆连接（设计后果，非缺陷）
+
+连接存在 `CableNetworkData`（SavedData），属于世界数据；结构方块与 Create 蓝图只搬方块与方块实体 NBT，所以复制出的结构里连接是空的，需要用 `/displaywire link` 手动重连。
+
+可行方案与代价见 [`design-wire-backup.md`](design-wire-backup.md)（参考 drivebywire 的 `WireNetworkBackupBlock`：用方块实体 NBT 承载快照）。当前结论：0.1.x 不做。
