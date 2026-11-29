@@ -48,5 +48,6 @@
   "item.displaywire.cable_cutter": "Cable Cutter",
   "item.displaywire.data_cable": "Data Cable",
   "item.displaywire.display_wrench": "Display Wrench",
-  "itemGroup.displaywire": "Create: Display by Wire"
+    "block.displaywire.display_connector": "Legacy Connector",
+"itemGroup.displaywire": "Create: Display by Wire"
 }

@@ -56,3 +56,14 @@ Create 的 `StitchedSprite` 内部用非线程安全的静态 `HashMap` 做 spri
 `StitchedSprite` 的静态集合，mod 层拿不到那个 classloader 的可见性，做不干净。
 因此 `DWConfig` 里**没有**相关配置项——留一个改了不起作用的开关只会误导人。
 等 FML 暴露串行构造开关，或 Create 自己改用并发安全的集合，这个问题才可能从 mod 层解决。
+## 5. 旧存档里的 `displaywire:display_connector`（占位注册，已处理）
+
+**症状**：用早期开发版建过的存档进游戏时报 unknown block / 区块加载异常，日志提到 `displaywire:display_connector`。
+
+**原因**：那个 ID 是早期废弃设计留下的，代码清理后不再注册；但老存档的区块里还存着这个方块 ID，解析不到就报错。
+
+**处理**（2026-11-29）：`registry/DWBlocks` 把它作为**占位方块**注册回来——无功能、无配方、无掉落表、不进创造栏，同时注册同名 `BlockItem` 兜住可能残留的物品 ID。
+
+**注意**：只补 `assets/...` 下的 blockstate / model / texture **不起作用**——存档解析走注册表，不走资源。资源只是让它渲染成图而不是紫黑方块。
+
+**验证方式**：用含该方块的旧存档进游戏，日志里不应再出现 unknown block；方块本身可挖掉后正常消失（`noLootTable`，不掉东西）。

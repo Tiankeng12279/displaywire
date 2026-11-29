@@ -48,5 +48,6 @@
   "item.displaywire.cable_cutter": "剪线钳",
   "item.displaywire.data_cable": "数据线缆",
   "item.displaywire.display_wrench": "显示配置器",
-  "itemGroup.displaywire": "机械动力：线缆显示"
+    "block.displaywire.display_connector": "旧版连接器（占位）",
+"itemGroup.displaywire": "机械动力：线缆显示"
 }

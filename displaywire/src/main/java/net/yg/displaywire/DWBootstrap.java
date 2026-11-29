@@ -2,6 +2,7 @@ package net.yg.displaywire;
 
 import net.neoforged.bus.api.IEventBus;
 import net.yg.displaywire.network.CablePackets;
+import net.yg.displaywire.registry.DWBlocks;
 import net.yg.displaywire.registry.DWCreativeTabs;
 import net.yg.displaywire.registry.DWItems;
 
@@ -15,6 +16,8 @@ public final class DWBootstrap {
     }
 
     public static void register(final IEventBus modEventBus) {
+        // 旧存档兼容的占位方块必须先于物品注册（BlockItem 的 supplier 会在注册时取方块实例）
+        DWBlocks.register(modEventBus);
         DWItems.register(modEventBus);
         DWCreativeTabs.register(modEventBus);
         modEventBus.addListener(CablePackets::register);
